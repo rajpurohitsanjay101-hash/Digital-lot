@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Lot Tracker</title>
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="ऑफलाइन तारीख़-वार लॉट और अंक ट्रैकर">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --border: #dbe2ef;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.35rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 14px 36px;
+    }
+
+    .date-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .date-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-controls label {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    input[type="date"],
+    select,
+    input[type="text"],
+    input[type="number"] {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.1rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .time-query-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .active-banner {
+      background: var(--accent-light);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .active-count {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .ank-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .ank-chip {
+      background: #fff;
+      border: 1px solid #5eead4;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .ank-chip small {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-left: 4px;
+    }
+
+    .plain-copy-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.95rem;
+      word-break: break-word;
+      margin-top: 8px;
+    }
+
+    .closed-box {
+      background: var(--danger-light);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-active {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-done {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .saved-dates-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .date-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .date-pill.active-date {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .help-note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>लॉट और अंक ट्रैकर (तारीख़ वार)</h1>
+    <p>सुबह 09:00 से रात 09:30 तक • हर 15 मिनट पर एक लॉट • ऑफलाइन भी काम करेगा</p>\n    <button class="btn-secondary" id="installAppBtn" style="margin-top:10px; display:none;">ऐप इंस्टॉल करें</button>\n    <span id="offlineStatus" style="display:inline-block;margin:8px 0 0 10px;font-size:.85rem;">ऑफलाइन सुविधा तैयार हो रही है…</span>
+  </header>
+
+  <div class="container">
+    <!-- Date Navigation Toolbar -->
+    <div class="date-toolbar">
+      <div class="date-controls">
+        <button class="btn-secondary" id="prevDayBtn" title="पिछला दिन">&lt; पिछला दिन</button>
+        <label for="selectedDate">तारीख़:</label>
+        <input type="date" id="selectedDate" />
+        <button class="btn-secondary" id="nextDayBtn" title="अगला दिन">अगला दिन &gt;</button>
+        <button class="btn-outline" id="todayBtn">आज</button>
+      </div>
+      <div class="date-controls">
+        <button class="btn-outline" id="copyPrevDayBtn">पिछले दिन से कॉपी करें</button>
+        <button class="btn-danger" id="clearDateBtn">इस तारीख़ का डेटा साफ़ करें</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left: Active Numbers By Time -->
+      <div class="card">
+        <h2>
+          <span>चालू अंक देखें (किसी भी समय के)</span>
+          <span id="dateBadge" class="badge badge-active"></span>
+        </h2>
+
+        <div class="time-query-bar">
+          <button class="btn-secondary" id="prevSlotBtn">-15m</button>
+          <select id="queryTime"></select>
+          <button class="btn-secondary" id="nextSlotBtn">+15m</button>
+          <button class="btn-primary" id="copyPlainBtn">सिर्फ अंक कॉपी करें</button>
+          <button class="btn-outline" id="copyWithTimeBtn">टाइम के साथ कॉपी</button>
+        </div>
+
+        <div class="active-banner">
+          <div class="active-count" id="activeSummaryText">0 अंक चालू हैं</div>
+          <div id="activeChips" class="ank-chips"></div>
+          <div id="plainNumbersBox" class="plain-copy-box"></div>
+        </div>
+
+        <div id="closedInfoBox" class="closed-box" style="display:none;"></div>
+
+        <p class="help-note">
+          नियम: जिस समय कोई एंट्री शुरू होती है, वही उसका 1st लॉट है। उतने लॉट तक हर 15 मिनट के स्लॉट में वह अंक चालू रहता है; लॉट पूरे होने के अगले स्लॉट से वह अंक हट जाता है।
+        </p>
+      </div>
+
+      <!-- Right: Add New Entry -->
+      <div class="card">
+        <h2>नई एंट्री जोड़ें</h2>
+        <form id="entryForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="entryStart">शुरू होने का समय</label>
+              <select id="entryStart"></select>
+            </div>
+            <div class="form-group">
+              <label for="entryLots">लॉट संख्या (कितने राउंड चलेगा)</label>
+              <input type="number" id="entryLots" min="1" max="96" value="10" required />
+            </div>
+            <div class="form-group full">
+              <label for="entryAnks">अंक (कॉमा या स्पेस से अलग लिखें, जैसे: 31, 91, 61)</label>
+              <input type="text" id="entryAnks" placeholder="उदाहरण: 88, 78, 31" required />
+            </div>
+            <div class="form-group">
+              <label for="entryRate">रेट (₹ प्रति अंक)</label>
+              <input type="number" id="entryRate" min="1" value="5" required />
+            </div>
+            <div class="form-group">
+              <label for="entryNote">नोट (वैकल्पिक)</label>
+              <input type="text" id="entryNote" placeholder="जैसे: सुबह का लॉट" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">एंट्री जोड़ें</button>
+            <button type="button" class="btn-secondary" id="resetDefaultBtn">आज का डिफ़ॉल्ट डेटा लोड करें</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- All Entries for Selected Date -->
+    <div class="card" style="margin-bottom:16px;">
+      <h2>
+        <span>इस तारीख़ की सभी एंट्रीज़</span>
+        <span id="totalCostText" style="font-size:0.95rem; color:var(--accent);">कुल राशि: ₹0</span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>शुरू समय</th>
+              <th>अंक</th>
+              <th>रेट</th>
+              <th>लॉट</th>
+              <th>अंतिम चालू समय</th>
+              <th>समाप्ति (हटने का समय)</th>
+              <th>राशि</th>
+              <th>कार्रवाई</th>
+            </tr>
+          </thead>
+          <tbody id="entriesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Saved Dates & Backup -->
+    <div class="card">
+      <h2>सेव की गई तारीख़ें और बैकअप</h2>
+      <div id="savedDatesContainer" class="saved-dates-list"></div>
+      <div class="form-actions" style="margin-top:14px;">
+        <button class="btn-outline" id="exportJsonBtn">बैकअप डाउनलोड करें (JSON)</button>
+        <button class="btn-outline" id="importJsonBtn">बैकअप फ़ाइल खोलें (JSON)</button>
+        <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "date_wise_lot_ank_tracker_v1";
+    const DEFAULT_DATE = new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_DATA = {
+      "2026-12-02": [
+        { id: 101, start: "09:00", anks: ["31", "91"], rate: 5, lots: 10, note: "" },
+        { id: 102, start: "09:00", anks: ["61"], rate: 10, lots: 10, note: "" },
+        { id: 103, start: "09:30", anks: ["88"], rate: 5, lots: 20, note: "" },
+        { id: 104, start: "09:30", anks: ["78"], rate: 5, lots: 4, note: "" },
+        { id: 105, start: "09:30", anks: ["89", "98"], rate: 5, lots: 4, note: "" },
+        { id: 106, start: "09:30", anks: ["26", "62"], rate: 5, lots: 5, note: "" },
+        { id: 107, start: "09:30", anks: ["08", "80"], rate: 5, lots: 7, note: "" },
+        { id: 108, start: "09:30", anks: ["19", "91"], rate: 5, lots: 7, note: "" },
+        { id: 109, start: "09:30", anks: ["59", "95"], rate: 10, lots: 5, note: "" },
+        { id: 110, start: "09:45", anks: ["55", "70"], rate: 5, lots: 5, note: "" },
+        { id: 111, start: "09:45", anks: ["33"], rate: 5, lots: 10, note: "" }
+      ]
+    };
+
+    let stateData = loadStateData();
+
+    function loadStateData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+          return structuredClone(DEFAULT_DATA);
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return parsed;
+        }
+      } catch (err) {
+        console.error("Storage load error:", err);
+      }
+      return structuredClone(DEFAULT_DATA);
+    }
+
+    // Automatic backup: save a second copy in IndexedDB as well as localStorage.
+    const AUTO_BACKUP_DB = "digital_lot_auto_backup";
+    const AUTO_BACKUP_STORE = "snapshots";
+
+    function openAutoBackupDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB unavailable"));
+          return;
+        }
+        const request = indexedDB.open(AUTO_BACKUP_DB, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(AUTO_BACKUP_STORE)) {
+            db.createObjectStore(AUTO_BACKUP_STORE);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function writeAutomaticBackup() {
+      try {
+        const db = await openAutoBackupDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUTO_BACKUP_STORE, "readwrite");
+          tx.objectStore(AUTO_BACKUP_STORE).put({
+            savedAt: Date.now(),
+            data: stateData
+          }, "latest");
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
+        });
+        db.close();
+        const status = document.getElementById("offlineStatus");
+        if (status) status.textContent = "✓ डेटा अपने आप सेव और बैकअप हो रहा है";
+      } catch (error) {
+        console.warn("Automatic backup failed:", error);
+        const status = document.getElementById("offlineStatus");
+        if (status) status.textContent = "डेटा सेव है; अतिरिक्त ऑटो बैकअप उपलब्ध नहीं";
+      }
+    }
+
+    async function restoreAutomaticBackupIfNewer() {
+      try {
+        const db = await openAutoBackupDB();
+        const snapshot = await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUTO_BACKUP_STORE, "readonly");
+          const req = tx.objectStore(AUTO_BACKUP_STORE).get("latest");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (!snapshot || !snapshot.data || typeof snapshot.data !== "object") return;
+
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        const localData = localRaw ? JSON.parse(localRaw) : null;
+        // Recover the IndexedDB copy only when localStorage is empty or invalid.
+        if (!localData || typeof localData !== "object") {
+          stateData = snapshot.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+          renderAll();
+          showToast("ऑटो बैकअप से डेटा वापस आ गया");
+        }
+      } catch (error) {
+        console.warn("Automatic backup restore skipped:", error);
+      }
+    }
+
+    function saveStateData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+      renderSavedDates();
+      writeAutomaticBackup();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMins) {
+      const wrapped = ((totalMins % 1440) + 1440) % 1440;
+      const h = Math.floor(wrapped / 60);
+      const m = wrapped % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function buildTimeOptions() {
+      const querySelect = document.getElementById("queryTime");
+      const startSelect = document.getElementById("entryStart");
+      querySelect.innerHTML = "";
+      startSelect.innerHTML = "";
+
+      for (let mins = 9 * 60; mins <= 21 * 60 + 30; mins += 15) {
+        const label = minutesToTime(mins);
+        const opt1 = document.createElement("option");
+        opt1.value = label;
+        opt1.textContent = label;
+        querySelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = label;
+        opt2.textContent = label;
+        startSelect.appendChild(opt2);
+      }
+
+      querySelect.value = "10:00";
+      startSelect.value = "10:00";
+    }
+
+    function getCurrentDateStr() {
+      return document.getElementById("selectedDate").value || DEFAULT_DATE;
+    }
+
+    function shiftDate(dateStr, days) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      dt.setUTCDate(dt.getUTCDate() + days);
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function parseAnks(input) {
+      return input
+        .split(/[\s,]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+    }
+
+    function evaluateAtTime(entries, queryTimeStr) {
+      const qMins = timeToMinutes(queryTimeStr);
+      const activeItems = [];
+      const closedNowItems = [];
+
+      for (const entry of entries) {
+        const startMins = timeToMinutes(entry.start);
+        const lots = Number(entry.lots) || 1;
+        const lastActiveMins = startMins + (lots - 1) * 15;
+        const removedAtMins = startMins + lots * 15;
+
+        if (qMins >= startMins && qMins <= lastActiveMins) {
+          const currentRound = Math.floor((qMins - startMins) / 15) + 1;
+          for (const ank of entry.anks) {
+            activeItems.push({
+              ank,
+              rate: entry.rate,
+              start: entry.start,
+              round: currentRound,
+              lots,
+              lastActive: minutesToTime(lastActiveMins)
+            });
+          }
+        } else if (qMins === removedAtMins) {
+          for (const ank of entry.anks) {
+            closedNowItems.push({
+              ank,
+              start: entry.start,
+              lots
+            });
+          }
+        }
+      }
+
+      return { activeItems, closedNowItems };
+    }
+
+    function renderActiveView() {
+      const dateStr = getCurrentDateStr();
+      const queryTime = document.getElementById("queryTime").value;
+      const entries = stateData[dateStr] || [];
+
+      document.getElementById("dateBadge").textContent = `तारीख़: ${dateStr}`;
+
+      const { activeItems, closedNowItems } = evaluateAtTime(entries, queryTime);
+      const plainList = activeItems.map((x) => x.ank);
+
+      document.getElementById("activeSummaryText").textContent =
+        `${queryTime} बजे कुल ${activeItems.length} अंक चालू हैं`;
+
+      const chipsEl = document.getElementById("activeChips");
+      chipsEl.innerHTML = "";
+
+      if (activeItems.length === 0) {
+        chipsEl.innerHTML = `<span style="color:var(--muted);">इस समय (${queryTime}) कोई अंक चालू नहीं है।</span>`;
+      } else {
+        for (const item of activeItems) {
+          const chip = document.createElement("span");
+          chip.className = "ank-chip";
+          chip.innerHTML = `${item.ank}<small>₹${item.rate} • ${item.round}/${item.lots} लॉट (${item.start} से)</small>`;
+          chipsEl.appendChild(chip);
+        }
+      }
+
+      document.getElementById("plainNumbersBox").textContent =
+        plainList.length > 0 ? plainList.join(", ") : "—";
+
+      const closedBox = document.getElementById("closedInfoBox");
+      if (closedNowItems.length > 0) {
+        const grouped = closedNowItems.map((c) => `${c.ank} (${c.start} वाले ${c.lots} लॉट पूरे)`).join(", ");
+        closedBox.style.display = "block";
+        closedBox.textContent = `${queryTime} बजे समाप्त/हटे हुए अंक: ${grouped}`;
+      } else {
+        closedBox.style.display = "none";
+        closedBox.textContent = "";
+      }
+    }
+
+    function renderEntriesTable() {
+      const dateStr = getCurrentDateStr();
+      const entries = stateData[dateStr] || [];
+      const tbody = document.getElementById("entriesTableBody");
+      tbody.innerHTML = "";
+
+      let grandTotal = 0;
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:16px;">इस तारीख़ (${dateStr}) के लिए कोई एंट्री दर्ज नहीं है।</td></tr>`;
+        document.getElementById("totalCostText").textContent = "कुल राशि: ₹0";
+        return;
+      }
+
+      entries.forEach((entry) => {
+        const startMins = timeToMinutes(entry.start);
+        const lots = Number(entry.lots) || 1;
+        const rate = Number(entry.rate) || 0;
+        const lastActiveStr = minutesToTime(startMins + (lots - 1) * 15);
+        const endRemovedStr = minutesToTime(startMins + lots * 15);
+        const rowCost = entry.anks.length * rate * lots;
+        grandTotal += rowCost;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${entry.start}</strong></td>
+          <td><strong>${entry.anks.join(", ")}</strong>${entry.note ? `<br><small style="color:var(--muted)">${entry.note}</small>` : ""}</td>
+          <td>₹${rate}</td>
+          <td>${lots} लॉट</td>
+          <td>${lastActiveStr}</td>
+          <td>${endRemovedStr} से बंद</td>
+          <td><strong>₹${rowCost}</strong></td>
+          <td><button class="btn-danger" data-delete-id="${entry.id}">हटाएं</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-delete-id"));
+          stateData[dateStr] = (stateData[dateStr] || []).filter((item) => item.id !== id);
+          if (stateData[dateStr].length === 0) {
+            delete stateData[dateStr];
+          }
+          saveStateData();
+          renderAll();
+          showToast("एंट्री हटा दी गई");
+        });
+      });
+
+      document.getElementById("totalCostText").textContent = `कुल राशि: ₹${grandTotal}`;
+    }
+
+    function renderSavedDates() {
+      const container = document.getElementById("savedDatesContainer");
+      const currentDate = getCurrentDateStr();
+      const dates = Object.keys(stateData).sort();
+      container.innerHTML = "";
+
+      if (dates.length === 0) {
+        container.innerHTML = `<span style="color:var(--muted);">कोई सेव तारीख़ नहीं है।</span>`;
+        return;
+      }
+
+      for (const d of dates) {
+        const count = (stateData[d] || []).length;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `date-pill ${d === currentDate ? "active-date" : ""}`;
+        pill.textContent = `${d} (${count} एंट्री)`;
+        pill.addEventListener("click", () => {
+          document.getElementById("selectedDate").value = d;
+          renderAll();
+        });
+        container.appendChild(pill);
+      }
+    }
+
+    function renderAll() {
+      renderActiveView();
+      renderEntriesTable();
+      renderSavedDates();
+    }
+
+    function copyText(text, successMsg) {
+      if (!text || text === "—") {
+        showToast("कॉपी करने के लिए कोई चालू अंक नहीं है");
+        return;
+      }
+      navigator.clipboard.writeText(text).then(
+        () => showToast(successMsg),
+        () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        }
+      );
+    }
+
+    // Event Listeners
+    document.getElementById("selectedDate").addEventListener("change", renderAll);
+    document.getElementById("queryTime").addEventListener("change", renderActiveView);
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      document.getElementById("selectedDate").value = shiftDate(getCurrentDateStr(), -1);
+      renderAll();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      document.getElementById("selectedDate").value = shiftDate(getCurrentDateStr(), 1);
+      renderAll();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      document.getElementById("selectedDate").value = DEFAULT_DATE;
+      renderAll();
+    });
+
+    document.getElementById("prevSlotBtn").addEventListener("click", () => {
+      const sel = document.getElementById("queryTime");
+      const nextMins = Math.max(9 * 60, timeToMinutes(sel.value) - 15);
+      sel.value = minutesToTime(nextMins);
+      renderActiveView();
+    });
+
+    document.getElementById("nextSlotBtn").addEventListener("click", () => {
+      const sel = document.getElementById("queryTime");
+      const nextMins = Math.min(21 * 60 + 30, timeToMinutes(sel.value) + 15);
+      sel.value = minutesToTime(nextMins);
+      renderActiveView();
+    });
+
+    document.getElementById("copyPlainBtn").addEventListener("click", () => {
+      const dateStr = getCurrentDateStr();
+      const queryTime = document.getElementById("queryTime").value;
+      const { activeItems } = evaluateAtTime(stateData[dateStr] || [], queryTime);
+      copyText(activeItems.map((x) => x.ank).join(", "), "सिर्फ अंक कॉपी हो गए");
+    });
+
+    document.getElementById("copyWithTimeBtn").addEventListener("click", () => {
+      const dateStr = getCurrentDateStr();
+      const queryTime = document.getElementById("queryTime").value;
+      const { activeItems } = evaluateAtTime(stateData[dateStr] || [], queryTime);
+      if (activeItems.length === 0) {
+        showToast("कॉपी करने के लिए कोई चालू अंक नहीं है");
+        return;
+      }
+      const msg = `${dateStr} | ${queryTime} चालू अंक (${activeItems.length}): ${activeItems.map((x) => x.ank).join(", ")}`;
+      copyText(msg, "टाइम के साथ अंक कॉपी हो गए");
+    });
+
+    document.getElementById("entryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dateStr = getCurrentDateStr();
+      const start = document.getElementById("entryStart").value;
+      const lots = Math.max(1, parseInt(document.getElementById("entryLots").value, 10) || 1);
+      const rate = Math.max(1, parseInt(document.getElementById("entryRate").value, 10) || 5);
+      const anks = parseAnks(document.getElementById("entryAnks").value);
+      const note = document.getElementById("entryNote").value.trim();
+
+      if (anks.length === 0) {
+        showToast("कृपया कम से कम एक अंक लिखें");
+        return;
+      }
+
+      if (!stateData[dateStr]) {
+        stateData[dateStr] = [];
+      }
+
+      stateData[dateStr].push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        start,
+        anks,
+        rate,
+        lots,
+        note
+      });
+
+      saveStateData();
+      document.getElementById("entryAnks").value = "";
+      document.getElementById("entryNote").value = "";
+      renderAll();
+      showToast("नई एंट्री जुड़ गई");
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      const dateStr = getCurrentDateStr();
+      stateData[dateStr] = structuredClone(DEFAULT_DATA[DEFAULT_DATE]);
+      saveStateData();
+      renderAll();
+      showToast(`${dateStr} के लिए डिफ़ॉल्ट डेटा लोड हो गया`);
+    });
+
+    document.getElementById("copyPrevDayBtn").addEventListener("click", () => {
+      const dateStr = getCurrentDateStr();
+      const prevDate = shiftDate(dateStr, -1);
+      const prevEntries = stateData[prevDate];
+      if (!prevEntries || prevEntries.length === 0) {
+        showToast(`पिछले दिन (${prevDate}) का कोई डेटा नहीं मिला`);
+        return;
+      }
+      stateData[dateStr] = prevEntries.map((item, idx) => ({
+        ...structuredClone(item),
+        id: Date.now() + idx
+      }));
+      saveStateData();
+      renderAll();
+      showToast(`${prevDate} का डेटा ${dateStr} में कॉपी हो गया`);
+    });
+
+    document.getElementById("clearDateBtn").addEventListener("click", () => {
+      const dateStr = getCurrentDateStr();
+      if (!stateData[dateStr]) {
+        showToast("इस तारीख़ में पहले से कोई डेटा नहीं है");
+        return;
+      }
+      delete stateData[dateStr];
+      saveStateData();
+      renderAll();
+      showToast(`${dateStr} का डेटा साफ़ कर दिया गया`);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(stateData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lot-ank-tracker-${getCurrentDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON बैकअप डाउनलोड हो गया");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonInput").click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || typeof imported !== "object") {
+            throw new Error("Invalid format");
+          }
+          stateData = imported;
+          saveStateData();
+          renderAll();
+          showToast("बैकअप सफलतापूर्वक लोड हो गया");
+        } catch {
+          showToast("अमान्य JSON फ़ाइल");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Init
+    buildTimeOptions();
+    document.getElementById("selectedDate").value = DEFAULT_DATE;
+    renderAll();
+    restoreAutomaticBackupIfNewer();
+  </script>
+
+  <script>
+    // PWA installation and offline cache
+    let installPromptEvent = null;
+    const installBtn = document.getElementById("installAppBtn");
+    const offlineStatus = document.getElementById("offlineStatus");
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPromptEvent = event;
+      installBtn.style.display = "inline-block";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!installPromptEvent) return;
+      installPromptEvent.prompt();
+      await installPromptEvent.userChoice;
+      installPromptEvent = null;
+      installBtn.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", async () => {
+        try {
+          await navigator.serviceWorker.register("./service-worker.js");
+          offlineStatus.textContent = "✓ ऑफलाइन सुविधा चालू";
+        } catch (error) {
+          offlineStatus.textContent = "ऑफलाइन सेटअप नहीं हो पाया";
+        }
+      });
+    } else {
+      offlineStatus.textContent = "ऑफलाइन इंस्टॉल के लिए पहले इस ऐप को सुरक्षित वेबसाइट पर खोलें";
+    }
+  </script>
+\n</body>
+</html>
